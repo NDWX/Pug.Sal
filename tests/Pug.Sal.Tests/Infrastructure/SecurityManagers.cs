@@ -3,7 +3,7 @@ using Pug.Application.Security;
 
 namespace Pug.Sal.Tests.Infrastructure;
 
-// ISecurityManager instances with canned authorization decisions (the Pug.Scheduling pattern).
+// ISecurityManager instances with canned authorization decisions (the Pug.Schedula pattern).
 internal static class SecurityManagers
 {
 	internal static ISecurityManager Authorized( string userId = "test-user" ) =>

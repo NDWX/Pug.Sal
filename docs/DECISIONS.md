@@ -14,7 +14,7 @@ against. Agreed shape (2026-10-07):
   model, and importers do not judge their source files.
 - **Australia first.** Other countries follow through the same importer family.
 
-## D1 — Package shape follows Pug.Scheduling
+## D1 — Package shape follows Pug.Schedula
 
 `Models / Abstractions / core / Data.Abstractions / Data.SQLite / Data.Postgres / Importers.* /
 WebApi.Models / WebApi / Client / DependencyInjection`. A consumer hosts Sal in-process through DI,
@@ -129,7 +129,7 @@ publisher is used.
 - **Reads included.** Facades authorize through the `ISecurityManager.CurrentPrincipal.
   IsAuthorizedAsync( context, operation, NounQualifier, purpose )` path from
   Pug.Application.Security, so any authentication and authorization mechanism works.
-- **No principal means refused.** Pug.Scheduling's coordinator lets an in-process call that has no
+- **No principal means refused.** Pug.Schedula's coordinator lets an in-process call that has no
   principal skip the check; Sal deliberately does not. An in-process consumer must carry a
   principal, just as a remote one does.
   - **An unauthenticated principal is refused the same way (user directive, 2026-10-14).**
@@ -141,9 +141,9 @@ publisher is used.
   `ArgumentException` to 403/404/400. The facades decide. A host may add per-surface scopes and a
   policy in front of them (D23).
 - **Operations** (`SecurityOperations`): `VIEW`, `CREATE`, `MODIFY`, `RETIRE`, `IMPORT`. They live
-  in Abstractions, following the Scheduling precedent (D3 there).
+  in Abstractions, following the Pug.Schedula precedent (D3 there).
 - **Resource: all countries only, for now (user directive).** Every check is made against
-  `ResourceQualifiers.AllCountries` = `{ Type = COUNTRY }`, unqualified like Scheduling's
+  `ResourceQualifiers.AllCountries` = `{ Type = COUNTRY }`, unqualified like Pug.Schedula's
   `AnySchedule`. `Domain` is empty, because Sal's reference data is global, not tenant-scoped.
   Operations that list countries are refused like any other when `VIEW` is not granted. Nothing is
   filtered by grant. The global category list is the one exception: it is checked against
@@ -198,7 +198,7 @@ packages.
 - Dapper over `Pug.Application.Data` (`IApplicationData<IDataSession>`). The SQLite and Postgres
   stores are kept in step.
 - All times are UTC. SQLite reads stamp `DateTimeKind.Utc` to match Postgres `timestamptz`
-  (Scheduling D18 found this defect after the fact, so it is designed in here).
+  (Pug.Schedula D18 found this defect after the fact, so it is designed in here).
 - The schema ships as `GetSchemaUpgradeScripts()` for DbUp.
 
 ## D12 — Contract decisions made in phase 1
@@ -207,7 +207,7 @@ packages.
   dropped: `ILocalityDirectory` (reads), `ILocalityAdministration` (writes),
   `ILocalityChangeEventPublisher` and `LocalityChange` (the admin write event). They cover countries
   and subdivisions as well as localities; `LocalityChange.EntityType` says which.
-- **Definition + Info composition**, following Scheduling's `ScheduleInfo`:
+- **Definition + Info composition**, following Pug.Schedula's `ScheduleInfo`:
   - `XDefinition` is what a maintainer authors. `XInfo` adds what Sal maintains: `Retired`,
     `Registration`, `LastUpdate`, plus `CurrentVersion` on countries.
   - **Revised by D16:** `XInfo` no longer carries `Registration` / `LastUpdate`. The full record
@@ -237,7 +237,7 @@ packages.
   country from Sal's own list.
 - **Creating a duplicate throws** `DuplicateEntryException` (409 over HTTP), retired records
   included: reinstate those instead. Retire and reinstate share the `RETIRE` operation.
-- **No cancellation tokens** on the facades or the publisher, matching Scheduling's contracts.
+- **No cancellation tokens** on the facades or the publisher, matching Pug.Schedula's contracts.
 
 ## D13 — Localities keyed by name; imports make the country match the dataset (user directive)
 
@@ -330,7 +330,7 @@ Superseded the same day by D16. Kept for the record.
 - **`stamped` column.** Each locality row keeps the latest of its `Registration` and `LastUpdate`
   timestamps as a plain column, maintained by every write. An import's unwanted-row delete is
   then `where country = @c and stamped < @importTimestamp`, using the `(country, stamped)` index.
-  `Registration` and `LastUpdate` themselves are JSON columns, as in Scheduling.
+  `Registration` and `LastUpdate` themselves are JSON columns, as in Pug.Schedula.
 - **Import upsert returns its outcome.** `UpsertImportedLocalityAsync` inserts a missing locality
   or re-stamps an existing one (clearing `Retired`). It returns `Added`, `Reinstated` or
   `Unchanged`, so the caller counts without a separate read.
@@ -351,7 +351,7 @@ Superseded the same day by D16. Kept for the record.
     work enlist nothing else.
   - **Postgres (phase 5):** Npgsql enlists in `TransactionScope` natively, so this workaround must
     **not** be copied there. Verify it with a rollback test instead.
-  - **Scheduling has the same latent issue:** Pug.Scheduling's SQLite store has the same gap, and
+  - **Pug.Schedula has the same latent issue:** its SQLite store has the same gap, and
     its writes are not atomic on SQLite. Sal's fix is local to Sal.
 - **Timestamps in SQLite:**
   - Version-valued columns use the digit text of D6.
@@ -401,7 +401,7 @@ reads, and the two interfaces get their own implementations.
 
 ## D17 — Read facade and validation (phase 3, assistant's choices)
 
-- **Shared base.** `LocalityServiceBase` (public abstract, following Scheduling's `SchedulerBase`)
+- **Shared base.** `LocalityServiceBase` (public abstract, following Pug.Schedula's `SchedulerBase`)
   holds what both facades need:
   - authorization;
   - argument normalization;
@@ -603,13 +603,13 @@ reads, and the two interfaces get their own implementations.
   `option.<name>` query parameters are documented in its description.
   - Sal serves no OpenAPI document itself. The host surfaces the metadata, typically in
     development only, with `AddEndpointsApiExplorer()` and `AddSwaggerGen()`, or with
-    `AddOpenApi()` and `MapOpenApi()`. This follows Scheduling and Groups.
+    `AddOpenApi()` and `MapOpenApi()`. This follows Pug.Schedula and Groups.
   - `EndpointMetadataTests` pins all of the above.
 - **Target frameworks.** `Pug.Sal.WebApi` and `Pug.Sal.DependencyInjection` are implementations, so
   they are `net10.0` only. `WebApi.Models` and `Client` are contracts and multi-target
   (`net6.0;net8.0;net10.0`).
 - **DI** (`AddSal`):
-  - It registers both facades as singletons, as Scheduling does. The host registers
+  - It registers both facades as singletons, as Pug.Schedula does. The host registers
     `IApplicationData<IDataSession>` and an `ISecurityManager` that resolves the principal per call.
   - `INameNormalizer` and the no-op publisher are added with `TryAdd`.
   - `AddSalDatasetImporter<T>( name )` adds a keyed singleton and records the name for the

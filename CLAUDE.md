@@ -49,7 +49,7 @@ update the skill in the same commit.
 - **Every operation, reads included, is authenticated and authorized.**
   - Facades check through `ISecurityManager.CurrentPrincipal.IsAuthorizedAsync`.
   - A missing or unauthenticated principal (`Identity.IsAuthenticated` false) is refused, never
-    trusted (unlike Pug.Scheduling's coordinator), before the authorization provider is asked.
+    trusted (unlike Pug.Schedula's coordinator), before the authorization provider is asked.
   - A refusal is `Pug.Sal.Abstractions.AccessDeniedException` (D25), never Pug.Application.Security's
     obsolete `NotAuthorized`. Only that type maps to 403: an OS `UnauthorizedAccessException` stays a
     server fault.

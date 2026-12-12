@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Generates the Pug.Sal.Models records in the Pug.Scheduling [DataContract] init/set style.
+# Generates the Pug.Sal.Models records in the Pug.Schedula [DataContract] init/set style.
 # Usage: python3 tools/genmodels.py src/Pug.Sal.Models (rewrites only the records it defines;
 # InfoProjections.cs is hand-written). Edit model fields and comments here, not in the .cs files.
 import os, sys, textwrap
