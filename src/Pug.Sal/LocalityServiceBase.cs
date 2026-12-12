@@ -32,7 +32,7 @@ namespace Pug.Sal
 		}
 
 		// Every check is against ResourceQualifiers.AllCountries (D8), except the global category
-		// list's, against ResourceQualifiers.AllCategories (D28). Unlike Pug.Scheduling's
+		// list's, against ResourceQualifiers.AllCategories (D28). Unlike Pug.Schedula's
 		// coordinator, a missing principal is refused, never trusted, and so is an unauthenticated one
 		// (identity accessors may return an anonymous principal rather than none): neither reaches the
 		// authorization provider.
